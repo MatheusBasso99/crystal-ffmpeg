@@ -1,0 +1,23 @@
+#!/bin/sh
+# A stand-in for ffprobe that replays canned output, controlled entirely via
+# environment variables inherited from the spec process:
+#
+#   FAKE_FFPROBE_STDOUT_FILE - file whose contents are written to stdout
+#   FAKE_FFPROBE_STDERR_FILE - file whose contents are written to stderr
+#   FAKE_FFPROBE_STDOUT      - literal stdout content
+#   FAKE_FFPROBE_STDERR      - literal stderr content
+#   FAKE_FFPROBE_EXIT        - exit code (default 0)
+
+if [ -n "$FAKE_FFPROBE_STDOUT_FILE" ]; then
+  cat "$FAKE_FFPROBE_STDOUT_FILE"
+elif [ -n "$FAKE_FFPROBE_STDOUT" ]; then
+  printf '%s' "$FAKE_FFPROBE_STDOUT"
+fi
+
+if [ -n "$FAKE_FFPROBE_STDERR_FILE" ]; then
+  cat "$FAKE_FFPROBE_STDERR_FILE" >&2
+elif [ -n "$FAKE_FFPROBE_STDERR" ]; then
+  printf '%s' "$FAKE_FFPROBE_STDERR" >&2
+fi
+
+exit "${FAKE_FFPROBE_EXIT:-0}"

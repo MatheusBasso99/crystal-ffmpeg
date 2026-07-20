@@ -1,0 +1,36 @@
+#!/bin/sh
+# A stand-in for ffmpeg/ffprobe that prints a version banner on stderr and
+# then hangs forever (emitting no further output), optionally emitting
+# progress lines and stopping after -n=N iterations. Used by the specs to
+# prove that the Rule 1 supervision kills and reaps hanging subprocesses.
+
+iterations=""
+progress=0
+for arg in "$@"; do
+  case "$arg" in
+    -n=*) iterations="${arg#-n=}" ;;
+    -progress) progress=1 ;;
+  esac
+done
+
+cat >&2 <<'BANNER'
+ffmpeg version 0.0.0-mock Copyright (c) 2000-2026 the FFmpeg developers
+  built for crystal-ffmpeg specs
+Press [q] to stop, [?] for help
+BANNER
+
+n=0
+while :; do
+  if [ "$progress" = 1 ]; then
+    printf 'frame=0 fps=0.0 q=0.0 Lsize=0kB time=00:00:00.00 bitrate=0.0kbits/s' >&2
+  fi
+
+  if [ -n "$iterations" ]; then
+    n=$((n + 1))
+    [ "$n" -gt "$iterations" ] && break
+  fi
+
+  sleep 1
+done
+
+exit 0
